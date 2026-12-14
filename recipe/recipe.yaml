@@ -19,6 +19,9 @@ build:
     env:
       SETUPTOOLS_SCM_PRETEND_VERSION: ${{ version }}
     content:
+      - if: target_platform == "linux-64"
+        then:
+          - ln -sf $CC $BUILD_PREFIX/bin/cc
       - ${{ PYTHON }} -m pip install . -vv
 
 requirements:
