@@ -1,0 +1,69 @@
+schema_version: 1
+
+context:
+  version: "2026.11.0"
+
+package:
+  name: fastparquet
+  version: ${{ version }}
+
+source:
+  # no sdist on PyPI for this release
+  url: https://github.com/dask/fastparquet/archive/refs/tags/${{ version }}.tar.gz
+  sha256: a8adcf67a0aff659e8ff4b6c27ca720b82b8f14694851e3ff67af30a72d95653
+
+build:
+  number: 0
+  skip: match(python, "<3.11")
+  script:
+    env:
+      SETUPTOOLS_SCM_PRETEND_VERSION: ${{ version }}
+    content:
+      - if: target_platform == "linux-64"
+        then:
+          - ln -sf $CC $BUILD_PREFIX/bin/cc
+      - ${{ PYTHON }} -m pip install . -vv
+
+requirements:
+  build:
+    - if: build_platform != target_platform
+      then:
+        - python
+        - cross-python_${{ target_platform }}
+        - cython >=0.29.31
+        - numpy
+    - ${{ compiler("c") }}
+    - ${{ stdlib("c") }}
+  host:
+    - python
+    - cython >=0.29.31
+    - pip
+    - setuptools
+    - setuptools-scm
+    - numpy
+  run:
+    - python
+    - pandas >=1.5.0
+    - numpy
+    - cramjam >=2.3
+    - fsspec
+    - packaging
+
+tests:
+  - python:
+      imports:
+        - fastparquet
+      pip_check: true
+
+about:
+  homepage: https://github.com/dask/fastparquet
+  license: Apache-2.0
+  license_file: LICENSE
+  summary: Python interface to the parquet format
+  repository: https://github.com/dask/fastparquet
+
+extra:
+  recipe-maintainers:
+    - martindurant
+    - mrocklin
+    - TomAugspurger
